@@ -7,7 +7,7 @@ introduction to Lean.
 ## How to check it
 
 - Lean version: 4.36.0 (see `lean-toolchain`)
-- Mathlib version: see `lakefile.lean` / `lake-manifest.json`
+- Mathlib version: v4.36.0 (see `lakefile.toml` / `lake-manifest.json`)
 - Exact commands:
 
 ```sh
@@ -76,21 +76,25 @@ the sum of the legs squared *because* the legs are perpendicular.
 ### 2. A concrete check: the 3-4-5 triangle
 
 ```lean
-example : ‖(![3, 4] : EuclideanSpace ℝ (Fin 2))‖ = 5
+example : ‖vec 3 4‖ = 5
 ```
 
-The vector `(3, 4)` has length `5`. The proof unfolds the definition of the
-norm in coordinates (`EuclideanSpace.norm_eq`: the norm is the square root of
-the sum of the squared coordinates), adds the two coordinates
-(`Fin.sum_univ_two`: a sum over two indices is just the sum of the two
-terms), and lets `norm_num` compute `sqrt(9 + 16) = sqrt(25) = 5`. This is
-the schoolbook example, verified by the machine.
+The vector `(3, 4)` has length `5`. The helper `vec x y` builds the
+coordinate vector `(x, y)` in the plane (see the note in the file: a
+coordinate vector is built through the equivalence `WithLp.equiv`, because
+`EuclideanSpace` is a type synonym for functions). The proof unfolds the
+definition of the norm in coordinates (`EuclideanSpace.norm_eq`: the norm is
+the square root of the sum of the squared coordinates), adds the two
+coordinates (`Fin.sum_univ_two`: a sum over two indices is just the sum of
+the two terms), and lets `norm_num` compute `sqrt(9 + 16) = sqrt(25) = 5`
+(with `Real.sqrt_eq_cases` handling the square root). This is the schoolbook
+example, verified by the machine.
 
 ### 3. `pythagoras_coords`: the theorem in coordinates
 
 ```lean
 theorem pythagoras_coords (a b : ℝ) :
-    ‖(![a, 0] : EuclideanSpace ℝ (Fin 2)) + ![0, b]‖ ^ 2 = a ^ 2 + b ^ 2
+    ‖vec a 0 + vec 0 b‖ ^ 2 = a ^ 2 + b ^ 2
 ```
 
 This is the same theorem with the right angle placed at the origin: one leg
@@ -98,11 +102,12 @@ lies on the x-axis with length `a`, the other on the y-axis with length `b`.
 The proof has three steps:
 
 1. `hperp`: the legs are perpendicular. Their inner product is the sum over
-   coordinates, `a * 0 + 0 * b = 0`, which `simp` computes directly.
+   coordinates (`PiLp.inner_apply`), which is `a * 0 + 0 * b = 0`, and `simp`
+   computes it directly.
 2. `rw [pythagoras hperp]`: apply the vector theorem, reducing the goal to
    showing the two leg lengths are `a^2` and `b^2`.
 3. `h1` and `h2`: each leg length is computed from the coordinate definition
-   of the norm. For example, `‖(a, 0)‖^2 = (sqrt(a^2 + 0))^2 = a^2`, where
+   of the norm. For example, `‖vec a 0‖^2 = (sqrt(a^2 + 0))^2 = a^2`, where
    `Real.sq_sqrt` cancels the square root against the square.
 
 ## How Lean works: a beginner explanation
@@ -169,5 +174,5 @@ The pieces:
 - `Pythagoras/Basic.lean` - the proof (theorems `pythagoras` and
   `pythagoras_coords`, plus the 3-4-5 example)
 - `Pythagoras.lean` - the library root, which imports `Pythagoras.Basic`
-- `lakefile.lean`, `lean-toolchain`, `lake-manifest.json` - project setup
-  (Lean 4.36.0, Mathlib dependency)
+- `lakefile.toml`, `lean-toolchain`, `lake-manifest.json` - project setup
+  (Lean 4.36.0, Mathlib v4.36.0)
